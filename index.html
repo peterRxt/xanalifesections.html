@@ -1,0 +1,1708 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Data Analysis Dashboard</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --success: #4cc9f0;
+            --info: #4895ef;
+            --warning: #f72585;
+            --danger: #e63946;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --gray-light: #e9ecef;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--success), var(--warning));
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            height: fit-content;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-light);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gray-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title i {
+            font-size: 1.6rem;
+        }
+
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary-light);
+            border-radius: var(--border-radius);
+            padding: 50px 30px;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: var(--transition);
+            background: rgba(67, 97, 238, 0.05);
+            position: relative;
+        }
+
+        .upload-area:hover {
+            background: rgba(67, 97, 238, 0.1);
+            border-color: var(--primary);
+        }
+
+        .upload-area.dragover {
+            background: rgba(67, 97, 238, 0.15);
+            border-color: var(--primary);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+
+        .file-types {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #3aa8d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d41c6f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c1121f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:disabled {
+            background: var(--gray-light);
+            color: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .actions-section {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            text-align: center;
+            padding: 25px 20px;
+            position: relative;
+        }
+
+        .report-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .report-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 15px 0;
+            color: var(--primary);
+        }
+
+        .report-description {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .section-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .section-breakdown-bottom {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .section-card {
+            text-align: center;
+            padding: 20px 15px;
+            position: relative;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .section-card.retail::before {
+            background: var(--primary);
+        }
+
+        .section-card.deli::before {
+            background: #9d4edd;
+        }
+
+        .section-card.bulk::before {
+            background: var(--warning);
+        }
+
+        .section-card.pharmacy::before {
+            background: var(--success);
+        }
+
+        .section-card.liquor::before {
+            background: #ff6b35;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .data-table th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .data-table tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(67, 97, 238, 0.2);
+            border-left: 6px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: none;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .error-message {
+            background: rgba(230, 57, 70, 0.1);
+            color: var(--danger);
+            border-left: 5px solid var(--danger);
+        }
+
+        .success-message {
+            background: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+            border-left: 5px solid var(--success);
+        }
+
+        .top-items-list {
+            list-style: none;
+            text-align: left;
+        }
+
+        .top-items-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .top-items-list li:hover {
+            background: rgba(67, 97, 238, 0.05);
+            padding-left: 10px;
+        }
+
+        .top-items-list li:last-child {
+            border-bottom: none;
+        }
+
+        .item-name {
+            font-weight: 500;
+        }
+
+        .item-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .file-info {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: rgba(67, 97, 238, 0.05);
+            border-radius: var(--border-radius);
+            display: none;
+        }
+
+        .file-info i {
+            margin-right: 8px;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--gray-light);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .service-top-items {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--gray-light);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .service-top-items h4 {
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .service-top-items ul {
+            list-style: none;
+            margin-bottom: 15px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 120px;
+        }
+
+        .service-top-items li {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--gray-light);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .service-top-items li:last-child {
+            border-bottom: none;
+        }
+
+        .section-customer-info {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--gray-light);
+            flex-shrink: 0;
+        }
+
+        .customer-count {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 5px 0;
+            color: var(--primary);
+        }
+
+        .customer-percentage {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* SECTION TOTALS */
+        .section-totals-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-top: 4px solid var(--primary);
+        }
+
+        .section-total-item {
+            text-align: center;
+            padding: 10px 20px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .section-total-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: var(--primary);
+        }
+
+        .section-total-label {
+            color: var(--dark);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .section-total-description {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .section-total-item i {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* Biggest Sale Card */
+        .biggest-sale-container {
+            background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-top: 4px solid #ffd700;
+        }
+
+        .biggest-sale-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            z-index: 1;
+        }
+
+        .biggest-sale-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .biggest-sale-title {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .biggest-sale-value {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            color: #ffd700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .biggest-sale-details {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .biggest-sale-icon {
+            font-size: 2.5rem;
+            color: #ffd700;
+        }
+
+        .section-header {
+            flex-shrink: 0;
+            margin-bottom: 15px;
+        }
+
+        .section-header i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .section-sales-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: inherit;
+        }
+
+        .section-percentage {
+            font-size: 1rem;
+            color: var(--gray);
+            margin-bottom: 5px;
+        }
+
+        .section-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        /* Capture area for PNG */
+        #kpi-capture-area {
+            transition: all 0.2s;
+        }
+
+        @media (max-width: 1200px) {
+            .section-totals-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            
+            .section-total-item {
+                min-width: 100%;
+                padding: 15px 0;
+                border-bottom: 1px solid var(--gray-light);
+            }
+            
+            .section-total-item:last-child {
+                border-bottom: none;
+            }
+            
+            .biggest-sale-value {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid, .section-breakdown, .section-breakdown-bottom {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-section {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .actions-section .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .section-total-value {
+                font-size: 1.8rem;
+            }
+            
+            .biggest-sale-title {
+                font-size: 1.5rem;
+            }
+            
+            .biggest-sale-value {
+                font-size: 2.5rem;
+            }
+            
+            .section-card {
+                min-height: 300px;
+                padding: 20px 15px;
+            }
+            
+            .section-sales-value {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            .upload-area {
+                padding: 30px 20px;
+            }
+            
+            .biggest-sale-value {
+                font-size: 2rem;
+            }
+            
+            .biggest-sale-title {
+                font-size: 1.3rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .section-card {
+                min-height: 280px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas for PNG capture -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sales Data Analysis Dashboard</h1>
+            <p class="subtitle">Upload, analyze, and visualize your sales data with powerful insights</p>
+        </header>
+
+        <div class="card">
+            <div class="upload-section">
+                <h2 class="card-title"><i class="fas fa-cloud-upload-alt"></i> Upload Sales Data</h2>
+                
+                <div class="message error-message" id="errorMessage"></div>
+                <div class="message success-message" id="successMessage"></div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <p class="upload-text">Drag & drop your sales data file here</p>
+                    <p class="file-types">Supported formats: Excel (.xls, .xlsx)</p>
+                    <button class="btn btn-primary" id="browseBtn">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" accept=".xls,.xlsx">
+                </div>
+                
+                <div class="file-info" id="fileInfo">
+                    <i class="fas fa-file"></i>
+                    <span id="fileName">No file selected</span>
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+                
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                    <p>Processing your data...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions-section">
+            <button id="analyzeBtn" class="btn btn-warning" disabled>
+                <i class="fas fa-chart-bar"></i> Analyze Data
+            </button>
+            <button id="downloadExcelBtn" class="btn btn-success" disabled>
+                <i class="fas fa-download"></i> Download Excel
+            </button>
+            <button id="downloadPngBtn" class="btn btn-primary" disabled>
+                <i class="fas fa-camera"></i> Download KPI as PNG
+            </button>
+            <button id="resetBtn" class="btn btn-danger">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+
+        <!-- Results section now contains only the KPI cards (section breakdown) -->
+        <div id="resultsSection" style="display: none;">
+            <!-- Capture area: includes totals, biggest sale, and all section cards -->
+            <div id="kpi-capture-area">
+                <!-- Section Totals Summary -->
+                <div class="section-totals-container" id="sectionTotalsContainer">
+                    <div class="section-total-item">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div class="section-total-label">Total Sales</div>
+                        <div class="section-total-value" id="sectionTotalSales">KES 0</div>
+                        <div class="section-total-description">All Shop Combined</div>
+                    </div>
+                    
+                    <div class="section-total-item">
+                        <i class="fas fa-users"></i>
+                        <div class="section-total-label">Total Customers</div>
+                        <div class="section-total-value" id="sectionTotalCustomers">0</div>
+                        <div class="section-total-description">All Shop Combined</div>
+                    </div>
+                    
+                    <div class="section-total-item">
+                        <i class="fas fa-shopping-basket"></i>
+                        <div class="section-total-label">Basket Value</div>
+                        <div class="section-total-value" id="sectionBasketValue">KES 0</div>
+                        <div class="section-total-description">Sales ÷ Customers</div>
+                    </div>
+                </div>
+                
+                <!-- Biggest Sale of the Day -->
+                <div class="biggest-sale-container" id="biggestSaleContainer" style="display: none;">
+                    <div class="biggest-sale-content">
+                        <div class="biggest-sale-title">
+                            <i class="fas fa-crown biggest-sale-icon"></i>
+                            <span>Biggest Sale of the Day</span>
+                            <i class="fas fa-crown biggest-sale-icon"></i>
+                        </div>
+                        <div class="biggest-sale-value" id="biggestSaleValue">KES 0</div>
+                        <div class="biggest-sale-details" id="biggestSaleDetails">
+                            Largest customer transaction identified by invoice
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Section Cards (5 sections) -->
+                <div class="sections-container">
+                    <div class="section-breakdown">
+                        <div class="card section-card retail">
+                            <div class="section-header">
+                                <i class="fas fa-store"></i>
+                                <div class="section-sales-value" id="retailSales">KES 0</div>
+                                <div class="section-percentage" id="retailPercentage">0% of total</div>
+                                <div class="section-name">Retail</div>
+                            </div>
+                            
+                            <div class="section-customer-info">
+                                <div class="customer-count" id="retailCustomerCount">0 customers</div>
+                                <div class="customer-percentage" id="retailCustomerPercentage">0% of total</div>
+                            </div>
+                            
+                            <div class="service-top-items" id="retailTopItems">
+                                <h4>Top 3 Items by Quantity</h4>
+                                <ul id="retailTopItemsList">
+                                    <li>No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card section-card deli">
+                            <div class="section-header">
+                                <i class="fas fa-bread-slice"></i>
+                                <div class="section-sales-value" id="deliSales">KES 0</div>
+                                <div class="section-percentage" id="deliPercentage">0% of total</div>
+                                <div class="section-name">DELI/BAKERY</div>
+                            </div>
+                            
+                            <div class="section-customer-info">
+                                <div class="customer-count" id="deliCustomerCount">0 customers</div>
+                                <div class="customer-percentage" id="deliCustomerPercentage">0% of total</div>
+                            </div>
+                            
+                            <div class="service-top-items" id="deliTopItems">
+                                <h4>Top 3 Items by Quantity</h4>
+                                <ul id="deliTopItemsList">
+                                    <li>No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card section-card bulk">
+                            <div class="section-header">
+                                <i class="fas fa-pallet"></i>
+                                <div class="section-sales-value" id="bulkSales">KES 0</div>
+                                <div class="section-percentage" id="bulkPercentage">0% of total</div>
+                                <div class="section-name">Bulk/Wholesale</div>
+                            </div>
+                            
+                            <div class="section-customer-info">
+                                <div class="customer-count" id="bulkCustomerCount">0 customers</div>
+                                <div class="customer-percentage" id="bulkCustomerPercentage">0% of total</div>
+                            </div>
+                            
+                            <div class="service-top-items" id="bulkTopItems">
+                                <h4>Top 3 Items by Quantity</h4>
+                                <ul id="bulkTopItemsList">
+                                    <li>No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="section-breakdown-bottom">
+                        <div class="card section-card pharmacy">
+                            <div class="section-header">
+                                <i class="fas fa-prescription-bottle"></i>
+                                <div class="section-sales-value" id="pharmacySales">KES 0</div>
+                                <div class="section-percentage" id="pharmacyPercentage">0% of total</div>
+                                <div class="section-name">Pharmacy</div>
+                            </div>
+                            
+                            <div class="section-customer-info">
+                                <div class="customer-count" id="pharmacyCustomerCount">0 customers</div>
+                                <div class="customer-percentage" id="pharmacyCustomerPercentage">0% of total</div>
+                            </div>
+                            
+                            <div class="service-top-items" id="pharmacyTopItems">
+                                <h4>Top 3 Items by Quantity</h4>
+                                <ul id="pharmacyTopItemsList">
+                                    <li>No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card section-card liquor">
+                            <div class="section-header">
+                                <i class="fas fa-glass-whiskey"></i>
+                                <div class="section-sales-value" id="liquorSales">KES 0</div>
+                                <div class="section-percentage" id="liquorPercentage">0% of total</div>
+                                <div class="section-name">LIQUOR</div>
+                            </div>
+                            
+                            <div class="section-customer-info">
+                                <div class="customer-count" id="liquorCustomerCount">0 customers</div>
+                                <div class="customer-percentage" id="liquorCustomerPercentage">0% of total</div>
+                            </div>
+                            
+                            <div class="service-top-items" id="liquorTopItems">
+                                <h4>Top 3 Items by Quantity</h4>
+                                <ul id="liquorTopItemsList">
+                                    <li>No data available</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div> <!-- end kpi-capture-area -->
+        </div> <!-- end resultsSection -->
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Global variables
+        let uploadedData = null;
+        let processedData = null;
+        let sectionSales = {};
+        let departmentSales = {};
+        let totalSales = 0;
+        let totalCustomers = 0;
+        let avgTransaction = 0;
+        let retailPercentage = 0;
+        let deliPercentage = 0;
+        let bulkPercentage = 0;
+        let pharmacyPercentage = 0;
+        let liquorPercentage = 0;
+        let biggestSale = { invoiceNo: '', amount: 0, itemsCount: 0 };
+        
+        // Liquor categories to filter
+        const liquorCategories = [
+            'BEER', 'GIN', 'LIQUOR', 'RUM', 'TEQUILA', 'VODKA', 'WINES'
+        ];
+        
+        // DOM elements
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.getElementById('uploadArea');
+        const browseBtn = document.getElementById('browseBtn');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadExcelBtn = document.getElementById('downloadExcelBtn');
+        const downloadPngBtn = document.getElementById('downloadPngBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const resultsSection = document.getElementById('resultsSection');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const progressBar = document.getElementById('progressBar');
+        const progress = document.getElementById('progress');
+        
+        // Section totals elements
+        const sectionTotalSalesElement = document.getElementById('sectionTotalSales');
+        const sectionTotalCustomersElement = document.getElementById('sectionTotalCustomers');
+        const sectionBasketValueElement = document.getElementById('sectionBasketValue');
+        
+        // Biggest sale elements
+        const biggestSaleContainer = document.getElementById('biggestSaleContainer');
+        const biggestSaleValue = document.getElementById('biggestSaleValue');
+        const biggestSaleDetails = document.getElementById('biggestSaleDetails');
+        
+        // Event listeners
+        browseBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleFileDrop);
+        analyzeBtn.addEventListener('click', analyzeData);
+        resetBtn.addEventListener('click', resetApp);
+        downloadExcelBtn.addEventListener('click', downloadExcel);
+        downloadPngBtn.addEventListener('click', downloadPng);
+        
+        // File handling functions
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+        
+        function handleFileDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelect();
+            }
+        }
+        
+        function handleFileSelect() {
+            if (!fileInput.files.length) return;
+            
+            const file = fileInput.files[0];
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            
+            if (fileExtension !== 'xls' && fileExtension !== 'xlsx') {
+                showError('Please upload an Excel file (.xls or .xlsx)');
+                return;
+            }
+            
+            // Show file info
+            fileName.textContent = file.name;
+            fileInfo.style.display = 'block';
+            progressBar.style.display = 'block';
+            
+            // Simulate progress
+            let progressValue = 0;
+            const progressInterval = setInterval(() => {
+                progressValue += 5;
+                progress.style.width = `${progressValue}%`;
+                
+                if (progressValue >= 90) {
+                    clearInterval(progressInterval);
+                }
+            }, 50);
+            
+            loadingIndicator.style.display = 'block';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Assuming the first sheet contains the data
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convert to JSON
+                    uploadedData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    if (uploadedData.length === 0) {
+                        showError('The uploaded file appears to be empty or has no data rows');
+                        return;
+                    }
+                    
+                    // Complete progress
+                    clearInterval(progressInterval);
+                    progress.style.width = '100%';
+                    
+                    setTimeout(() => {
+                        showSuccess('File uploaded successfully! Click "Analyze Data" to process.');
+                        analyzeBtn.disabled = false;
+                        loadingIndicator.style.display = 'none';
+                    }, 500);
+                } catch (error) {
+                    console.error('Error reading file:', error);
+                    showError('Error reading the file. Please make sure it\'s a valid Excel file.');
+                    loadingIndicator.style.display = 'none';
+                }
+            };
+            
+            reader.onerror = function() {
+                loadingIndicator.style.display = 'none';
+                showError('Error reading the file. Please try again.');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Function to clean sales values (truncate to max 2 decimal places, then reduce to max 1 decimal)
+        function cleanSalesValue(value) {
+            if (typeof value !== 'number' || isNaN(value)) {
+                return 0;
+            }
+            
+            // First, truncate to 2 decimal places (not round)
+            const truncated = Math.floor(value * 100) / 100;
+            
+            // Then, if there are decimals, limit to 1 decimal place
+            // Check if the truncated value has decimal places
+            if (truncated % 1 !== 0) {
+                // Count decimal places
+                const decimalCount = (truncated.toString().split('.')[1] || '').length;
+                
+                if (decimalCount > 1) {
+                    // Truncate to 1 decimal place
+                    return Math.floor(truncated * 10) / 10;
+                }
+            }
+            
+            return truncated;
+        }
+        
+        // Data analysis function
+        function analyzeData() {
+            if (!uploadedData) {
+                showError('No data to analyze. Please upload a file first.');
+                return;
+            }
+            
+            loadingIndicator.style.display = 'block';
+            
+            // Process data in a timeout to allow UI to update
+            setTimeout(() => {
+                try {
+                    // Process each row
+                    processedData = [];
+                    totalSales = 0;
+                    departmentSales = {};
+                    
+                    // Track sales by invoice for biggest sale calculation
+                    const salesByInvoice = {};
+                    
+                    for (const row of uploadedData) {
+                        const product = row.product || '';
+                        const invoiceNo = row.invoice_no || '';
+                        const qty = parseFloat(row.qty) || 0;
+                        const price = parseFloat(row.price) || 0;
+                        const amount = parseFloat(row.amount) || 0;
+                        const date = row.date || '';
+                        const time = row.time || ''; // Column L - Time
+                        const category = row.category || '';
+                        let servicePoint = row.service_point || '';
+                        const parentCategory = row.parent_category || ''; // Column N
+                        
+                        // Clean the sales values
+                        const cleanPrice = cleanSalesValue(price);
+                        const cleanAmount = cleanSalesValue(amount);
+                        
+                        // Track invoice totals for biggest sale
+                        if (!salesByInvoice[invoiceNo]) {
+                            salesByInvoice[invoiceNo] = { amount: 0, items: 0 };
+                        }
+                        salesByInvoice[invoiceNo].amount += cleanAmount;
+                        salesByInvoice[invoiceNo].items += 1;
+                        
+                        // ========== PHARMACY DETECTION (highest priority) ==========
+                        // Check if service point contains "Pharmacy POS" (case-insensitive)
+                        const isPharmacyPOS = servicePoint.toLowerCase().includes('pharmacy pos');
+                        
+                        // Only apply bulk/deli overrides if not a pharmacy row
+                        if (!isPharmacyPOS) {
+                            // Data cleaning: Determine if product is bulk/wholesale
+                            const productLower = product.toLowerCase();
+                            if (productLower.includes('bale') || 
+                                productLower.includes('box') || 
+                                productLower.includes('*12') || 
+                                productLower.includes('*24') ||
+                                productLower.includes('case') ||
+                                productLower.includes('carton') ||
+                                productLower.includes('50kg') ||
+                                productLower.includes('20L') ||
+                                productLower.includes('20l') ||
+                                productLower.includes('25kg') ||
+                                productLower.includes('25') ||
+                                productLower.includes('outer') ||
+                                productLower.includes('12pcs') ||
+                                productLower.includes('24pcs')) {
+                                servicePoint = 'Bulk/Wholesale';
+                            }
+                            
+                            // Check if product contains "xana" and set service point to DELI/BAKERY
+                            if (product.toLowerCase().includes('xana')) {
+                                servicePoint = 'DELI/BAKERY';
+                            }
+                        }
+                        
+                        // Determine final section for analysis (pass the possibly modified servicePoint)
+                        const section = determineSection(product, category, servicePoint, isPharmacyPOS);
+                        
+                        // Track department sales (parent category)
+                        if (parentCategory) {
+                            if (!departmentSales[parentCategory]) {
+                                departmentSales[parentCategory] = 0;
+                            }
+                            departmentSales[parentCategory] += cleanAmount;
+                        }
+                        
+                        // Add to processed data with correct section mapping and cleaned values
+                        processedData.push({
+                            product,
+                            invoiceNo,
+                            qty,
+                            price: cleanPrice,
+                            amount: cleanAmount,
+                            date,
+                            time,
+                            category,
+                            servicePoint,
+                            parentCategory,
+                            section // This is the accurately calculated section
+                        });
+                        
+                        totalSales += cleanAmount;
+                    }
+                    
+                    // Find the biggest sale by invoice
+                    let biggestSaleAmount = 0;
+                    let biggestSaleInvoice = '';
+                    let biggestSaleItems = 0;
+                    
+                    for (const [invoiceNo, data] of Object.entries(salesByInvoice)) {
+                        if (data.amount > biggestSaleAmount) {
+                            biggestSaleAmount = data.amount;
+                            biggestSaleInvoice = invoiceNo;
+                            biggestSaleItems = data.items;
+                        }
+                    }
+                    
+                    // Store biggest sale info
+                    biggestSale = {
+                        invoiceNo: biggestSaleInvoice,
+                        amount: cleanSalesValue(biggestSaleAmount),
+                        itemsCount: biggestSaleItems
+                    };
+                    
+                    // Generate reports
+                    generateReports();
+                    
+                    // Show results section
+                    resultsSection.style.display = 'block';
+                    downloadExcelBtn.disabled = false;
+                    downloadPngBtn.disabled = false;
+                    
+                    showSuccess('Data analysis completed successfully!');
+                } catch (error) {
+                    console.error('Error analyzing data:', error);
+                    showError('Error analyzing data. Please check the file format and try again.');
+                } finally {
+                    loadingIndicator.style.display = 'none';
+                }
+            }, 100);
+        }
+        
+        // Function to determine the correct section for an item
+        // isPharmacyPOS flag is passed to avoid redundant check, but we also check inside for safety
+        function determineSection(product, category, servicePoint, isPharmacyPOS) {
+            const productLower = product.toLowerCase();
+            const categoryUpper = category ? category.toUpperCase() : '';
+            
+            // ========== PRIORITY 1: PHARMACY (based on "Pharmacy POS" in service point) ==========
+            if (servicePoint.toLowerCase().includes('pharmacy pos')) {
+                return 'Pharmacy';
+            }
+            
+            // ========== PRIORITY 2: LIQUOR (based on category) ==========
+            const isLiquor = liquorCategories.some(liquorCat => 
+                categoryUpper.includes(liquorCat)
+            );
+            if (isLiquor) {
+                return 'LIQUOR';
+            }
+            
+            // ========== PRIORITY 3: DELI (based on product "xana") ==========
+            if (productLower.includes('xana')) {
+                return 'DELI/BAKERY';
+            }
+            
+            // ========== PRIORITY 4: BULK (based on product keywords or service point) ==========
+            const isBulk = productLower.includes('bale') || 
+                          productLower.includes('box') || 
+                          productLower.includes('*12') || 
+                          productLower.includes('*24') ||
+                          productLower.includes('case') ||
+                          productLower.includes('carton') ||
+                          productLower.includes('outer') ||
+                          productLower.includes('50kg') ||
+                          productLower.includes('20L') ||
+                          productLower.includes('20l') ||
+                          productLower.includes('25kg') ||
+                          productLower.includes('25') ||
+                          servicePoint === 'Bulk/Wholesale';
+            
+            if (isBulk) {
+                return 'Bulk/Wholesale';
+            }
+            
+            // ========== PRIORITY 5: DELI (if service point explicitly says DELI/BAKERY) ==========
+            if (servicePoint === 'DELI/BAKERY') {
+                return 'DELI/BAKERY';
+            }
+            
+            // ========== DEFAULT: RETAIL ==========
+            return 'Retail';
+        }
+        
+        // Helper function to format currency with max 1 decimal place
+        function formatCurrency(value) {
+            // Check if value has decimal places
+            if (value % 1 === 0) {
+                return `KES ${value.toLocaleString()}`;
+            } else {
+                // Format with maximum of 1 decimal place
+                return `KES ${value.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}`;
+            }
+        }
+        
+        // Generate reports from processed data
+        function generateReports() {
+            if (!processedData || processedData.length === 0) return;
+            
+            // 1. Number of customers (unique invoice numbers)
+            const uniqueInvoices = [...new Set(processedData.map(item => item.invoiceNo))];
+            totalCustomers = uniqueInvoices.length;
+            
+            // 2. Average transaction value (basket value)
+            avgTransaction = cleanSalesValue(totalSales / totalCustomers);
+            
+            // Update section totals display
+            updateSectionTotals(totalSales, totalCustomers, avgTransaction);
+            
+            // Update biggest sale display
+            updateBiggestSaleDisplay();
+            
+            // 3. Section breakdown
+            sectionSales = {
+                'Retail': 0,
+                'DELI/BAKERY': 0,
+                'Bulk/Wholesale': 0,
+                'Pharmacy': 0,
+                'LIQUOR': 0
+            };
+            
+            // Track customers per section
+            const sectionCustomers = {
+                'Retail': new Set(),
+                'DELI/BAKERY': new Set(),
+                'Bulk/Wholesale': new Set(),
+                'Pharmacy': new Set(),
+                'LIQUOR': new Set()
+            };
+            
+            processedData.forEach(item => {
+                const section = item.section;
+                
+                sectionSales[section] += item.amount;
+                sectionCustomers[section].add(item.invoiceNo);
+            });
+            
+            // Clean section sales values
+            Object.keys(sectionSales).forEach(key => {
+                sectionSales[key] = cleanSalesValue(sectionSales[key]);
+            });
+            
+            // Update section breakdown in UI with formatted currency
+            document.getElementById('retailSales').textContent = formatCurrency(sectionSales['Retail']);
+            document.getElementById('deliSales').textContent = formatCurrency(sectionSales['DELI/BAKERY']);
+            document.getElementById('bulkSales').textContent = formatCurrency(sectionSales['Bulk/Wholesale']);
+            document.getElementById('pharmacySales').textContent = formatCurrency(sectionSales['Pharmacy']);
+            document.getElementById('liquorSales').textContent = formatCurrency(sectionSales['LIQUOR']);
+            
+            // Calculate percentages
+            retailPercentage = ((sectionSales['Retail'] / totalSales) * 100).toFixed(1);
+            deliPercentage = ((sectionSales['DELI/BAKERY'] / totalSales) * 100).toFixed(1);
+            bulkPercentage = ((sectionSales['Bulk/Wholesale'] / totalSales) * 100).toFixed(1);
+            pharmacyPercentage = ((sectionSales['Pharmacy'] / totalSales) * 100).toFixed(1);
+            liquorPercentage = ((sectionSales['LIQUOR'] / totalSales) * 100).toFixed(1);
+            
+            document.getElementById('retailPercentage').textContent = `${retailPercentage}% of total`;
+            document.getElementById('deliPercentage').textContent = `${deliPercentage}% of total`;
+            document.getElementById('bulkPercentage').textContent = `${bulkPercentage}% of total`;
+            document.getElementById('pharmacyPercentage').textContent = `${pharmacyPercentage}% of total`;
+            document.getElementById('liquorPercentage').textContent = `${liquorPercentage}% of total`;
+            
+            // Update customer counts per section
+            const retailCustomerCount = sectionCustomers['Retail'].size;
+            const deliCustomerCount = sectionCustomers['DELI/BAKERY'].size;
+            const bulkCustomerCount = sectionCustomers['Bulk/Wholesale'].size;
+            const pharmacyCustomerCount = sectionCustomers['Pharmacy'].size;
+            const liquorCustomerCount = sectionCustomers['LIQUOR'].size;
+            
+            document.getElementById('retailCustomerCount').textContent = `${retailCustomerCount} customers`;
+            document.getElementById('deliCustomerCount').textContent = `${deliCustomerCount} customers`;
+            document.getElementById('bulkCustomerCount').textContent = `${bulkCustomerCount} customers`;
+            document.getElementById('pharmacyCustomerCount').textContent = `${pharmacyCustomerCount} customers`;
+            document.getElementById('liquorCustomerCount').textContent = `${liquorCustomerCount} customers`;
+            
+            // Calculate customer percentages
+            const retailCustomerPercentage = ((retailCustomerCount / totalCustomers) * 100).toFixed(1);
+            const deliCustomerPercentage = ((deliCustomerCount / totalCustomers) * 100).toFixed(1);
+            const bulkCustomerPercentage = ((bulkCustomerCount / totalCustomers) * 100).toFixed(1);
+            const pharmacyCustomerPercentage = ((pharmacyCustomerCount / totalCustomers) * 100).toFixed(1);
+            const liquorCustomerPercentage = ((liquorCustomerCount / totalCustomers) * 100).toFixed(1);
+            
+            document.getElementById('retailCustomerPercentage').textContent = `${retailCustomerPercentage}% of total`;
+            document.getElementById('deliCustomerPercentage').textContent = `${deliCustomerPercentage}% of total`;
+            document.getElementById('bulkCustomerPercentage').textContent = `${bulkCustomerPercentage}% of total`;
+            document.getElementById('pharmacyCustomerPercentage').textContent = `${pharmacyCustomerPercentage}% of total`;
+            document.getElementById('liquorCustomerPercentage').textContent = `${liquorPercentage}% of total`;
+            
+            // 4. Top 3 items by quantity for each service section
+            generateServiceTopItems();
+        }
+        
+        // Update section totals display
+        function updateSectionTotals(totalSales, totalCustomers, basketValue) {
+            sectionTotalSalesElement.textContent = formatCurrency(totalSales);
+            sectionTotalCustomersElement.textContent = totalCustomers.toLocaleString();
+            sectionBasketValueElement.textContent = formatCurrency(basketValue);
+        }
+        
+        // Update biggest sale display
+        function updateBiggestSaleDisplay() {
+            if (biggestSale.amount > 0) {
+                biggestSaleContainer.style.display = 'block';
+                biggestSaleValue.textContent = formatCurrency(biggestSale.amount);
+                
+                if (biggestSale.itemsCount > 0) {
+                    biggestSaleDetails.textContent = 
+                        `Invoice: ${biggestSale.invoiceNo} • ${biggestSale.itemsCount} items • ${((biggestSale.amount / totalSales) * 100).toFixed(1)}% of total sales`;
+                } else {
+                    biggestSaleDetails.textContent = 
+                        `Invoice: ${biggestSale.invoiceNo} • ${((biggestSale.amount / totalSales) * 100).toFixed(1)}% of total sales`;
+                }
+            } else {
+                biggestSaleContainer.style.display = 'none';
+            }
+        }
+        
+        // Generate top 3 items by quantity for each service section
+        function generateServiceTopItems() {
+            if (!processedData) return;
+            
+            // Group items by service section and product
+            const serviceItems = {
+                'Retail': {},
+                'DELI/BAKERY': {},
+                'Bulk/Wholesale': {},
+                'Pharmacy': {},
+                'LIQUOR': {}
+            };
+            
+            processedData.forEach(item => {
+                const section = item.section;
+                
+                if (!serviceItems[section][item.product]) {
+                    serviceItems[section][item.product] = 0;
+                }
+                serviceItems[section][item.product] += item.qty;
+            });
+            
+            // Get top 3 items for each section
+            const retailTopItems = Object.entries(serviceItems['Retail'])
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+                
+            const deliTopItems = Object.entries(serviceItems['DELI/BAKERY'])
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+                
+            const bulkTopItems = Object.entries(serviceItems['Bulk/Wholesale'])
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+                
+            const pharmacyTopItems = Object.entries(serviceItems['Pharmacy'])
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+            
+            const liquorTopItems = Object.entries(serviceItems['LIQUOR'])
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3);
+            
+            // Update UI for each section
+            updateServiceTopItemsList('retailTopItemsList', retailTopItems);
+            updateServiceTopItemsList('deliTopItemsList', deliTopItems);
+            updateServiceTopItemsList('bulkTopItemsList', bulkTopItems);
+            updateServiceTopItemsList('pharmacyTopItemsList', pharmacyTopItems);
+            updateServiceTopItemsList('liquorTopItemsList', liquorTopItems);
+        }
+        
+        // Update the service top items list in the UI
+        function updateServiceTopItemsList(elementId, items) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = '';
+            
+            if (items.length > 0) {
+                items.forEach(([product, qty]) => {
+                    const itemElement = document.createElement('li');
+                    itemElement.innerHTML = `<span class="item-name">${product}</span> <span class="item-value">${qty} units</span>`;
+                    element.appendChild(itemElement);
+                });
+            } else {
+                element.innerHTML = '<li>No data available</li>';
+            }
+        }
+        
+        // Download Excel 
+        function downloadExcel() {
+            if (!processedData) {
+                showError('No data to download. Please analyze data first.');
+                return;
+            }
+            
+            try {
+                // Create workbook
+                const wb = XLSX.utils.book_new();
+                
+                // 1. Summary sheet (using stored totals, not DOM elements)
+                const summaryData = [
+                    ['Sales Data Analysis Summary'],
+                    [''],
+                    ['Number of Customers', totalCustomers],
+                    ['Total Sales Value', formatCurrency(totalSales)],
+                    ['Average Transaction Value', formatCurrency(avgTransaction)],
+                    ['Biggest Sale of the Day', biggestSaleValue.textContent, biggestSaleDetails.textContent],
+                    [''],
+                    ['Section Breakdown'],
+                    ['Retail Sales', formatCurrency(sectionSales['Retail']), `${retailPercentage}%`],
+                    ['DELI/BAKERY Sales', formatCurrency(sectionSales['DELI/BAKERY']), `${deliPercentage}%`],
+                    ['Bulk/Wholesale Sales', formatCurrency(sectionSales['Bulk/Wholesale']), `${bulkPercentage}%`],
+                    ['Pharmacy Sales', formatCurrency(sectionSales['Pharmacy']), `${pharmacyPercentage}%`],
+                    ['Liquor Sales', formatCurrency(sectionSales['LIQUOR']), `${liquorPercentage}%`],
+                ];
+                
+                const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, summaryWs, 'Summary');
+                
+                // 2. Section breakdown sheet
+                const sectionData = [
+                    ['Section', 'Sales Value', 'Percentage of Total', 'Customer Count', 'Customer Percentage'],
+                    ['Retail', sectionSales['Retail'], `${retailPercentage}%`, document.getElementById('retailCustomerCount').textContent.split(' ')[0], document.getElementById('retailCustomerPercentage').textContent],
+                    ['DELI/BAKERY', sectionSales['DELI/BAKERY'], `${deliPercentage}%`, document.getElementById('deliCustomerCount').textContent.split(' ')[0], document.getElementById('deliCustomerPercentage').textContent],
+                    ['Bulk/Wholesale', sectionSales['Bulk/Wholesale'], `${bulkPercentage}%`, document.getElementById('bulkCustomerCount').textContent.split(' ')[0], document.getElementById('bulkCustomerPercentage').textContent],
+                    ['Pharmacy', sectionSales['Pharmacy'], `${pharmacyPercentage}%`, document.getElementById('pharmacyCustomerCount').textContent.split(' ')[0], document.getElementById('pharmacyCustomerPercentage').textContent],
+                    ['Liquor', sectionSales['LIQUOR'], `${liquorPercentage}%`, document.getElementById('liquorCustomerCount').textContent.split(' ')[0], document.getElementById('liquorCustomerPercentage').textContent],
+                    ['Total', totalSales, '100%', totalCustomers, '100%']
+                ];
+                
+                const sectionWs = XLSX.utils.aoa_to_sheet(sectionData);
+                XLSX.utils.book_append_sheet(wb, sectionWs, 'Section Breakdown');
+                
+                // 3. Departmental sales sheet
+                const departmentData = [['Department', 'Sales Value', 'Percentage of Total']];
+                
+                // Sort departments by sales value
+                const sortedDepartments = Object.entries(departmentSales)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                sortedDepartments.forEach(([department, sales]) => {
+                    const percentage = ((sales / totalSales) * 100).toFixed(1);
+                    departmentData.push([department, sales, `${percentage}%`]);
+                });
+                
+                departmentData.push(['Total', totalSales, '100%']);
+                
+                const departmentWs = XLSX.utils.aoa_to_sheet(departmentData);
+                XLSX.utils.book_append_sheet(wb, departmentWs, 'Departmental Sales');
+                
+                // Generate file and trigger download
+                const date = new Date().toISOString().split('T')[0];
+                XLSX.writeFile(wb, `Sales_Analysis_${date}.xlsx`);
+                
+                showSuccess('Analysis results downloaded successfully!');
+            } catch (error) {
+                console.error('Error downloading results:', error);
+                showError('Error downloading results. Please try again.');
+            }
+        }
+        
+        // Download PNG function
+        function downloadPng() {
+            const element = document.getElementById('kpi-capture-area');
+            if (!element) {
+                showError('No KPI area to capture.');
+                return;
+            }
+            
+            // Show a brief loading indicator (optional)
+            downloadPngBtn.disabled = true;
+            downloadPngBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Capturing...';
+            
+            // Use html2canvas with high scale for HD
+            html2canvas(element, {
+                scale: 3, // High definition
+                backgroundColor: '#ffffff',
+                allowTaint: false,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                // Convert canvas to PNG and download
+                const link = document.createElement('a');
+                link.download = `KPI_Dashboard_${new Date().toISOString().slice(0,10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                // Reset button
+                downloadPngBtn.disabled = false;
+                downloadPngBtn.innerHTML = '<i class="fas fa-camera"></i> Download KPI as PNG';
+                showSuccess('PNG downloaded successfully!');
+            }).catch(error => {
+                console.error('PNG capture error:', error);
+                showError('Failed to capture PNG. Please try again.');
+                downloadPngBtn.disabled = false;
+                downloadPngBtn.innerHTML = '<i class="fas fa-camera"></i> Download KPI as PNG';
+            });
+        }
+        
+        // Reset application
+        function resetApp() {
+            fileInput.value = '';
+            uploadedData = null;
+            processedData = null;
+            biggestSale = { invoiceNo: '', amount: 0, itemsCount: 0 };
+            
+            analyzeBtn.disabled = true;
+            downloadExcelBtn.disabled = true;
+            downloadPngBtn.disabled = true;
+            
+            resultsSection.style.display = 'none';
+            fileInfo.style.display = 'none';
+            progressBar.style.display = 'none';
+            progress.style.width = '0%';
+            biggestSaleContainer.style.display = 'none';
+            
+            // Reset section totals
+            sectionTotalSalesElement.textContent = 'KES 0';
+            sectionTotalCustomersElement.textContent = '0';
+            sectionBasketValueElement.textContent = 'KES 0';
+            
+            hideError();
+            hideSuccess();
+        }
+        
+        // Utility functions for messages
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            hideSuccess();
+        }
+        
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+        
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            hideError();
+        }
+        
+        function hideSuccess() {
+            successMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
